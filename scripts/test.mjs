@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {handler as status} from '../netlify/functions/status.mjs';
+import {handler as coach} from '../netlify/functions/coach.mjs';
+for(const k of ['OPENAI_API_KEY','OPENAI_MODEL','PATTERNEDGE_PILOT_CODE','PATTERNEDGE_SUPABASE_URL','PATTERNEDGE_SUPABASE_PUBLIC_KEY'])delete process.env[k];
+assert.equal((await status({httpMethod:'POST'})).statusCode,405);
+let d=JSON.parse((await status({httpMethod:'GET'})).body);assert.equal(d.cloudConfigured,false);assert.equal(d.aiConfigured,false);
+process.env.PATTERNEDGE_SUPABASE_URL='https://example.supabase.co';process.env.PATTERNEDGE_SUPABASE_PUBLIC_KEY='sb_secret_test';assert.equal(JSON.parse((await status({httpMethod:'GET'})).body).cloudConfigured,false);
+process.env.PATTERNEDGE_SUPABASE_PUBLIC_KEY='sb_publishable_test';assert.equal(JSON.parse((await status({httpMethod:'GET'})).body).cloudConfigured,true);
+assert.equal((await coach({httpMethod:'POST'})).statusCode,503);
+process.env.OPENAI_API_KEY='fake';process.env.OPENAI_MODEL='fake';process.env.PATTERNEDGE_PILOT_CODE='a'.repeat(24);
+assert.equal((await coach({httpMethod:'POST',headers:{}})).statusCode,401);
+assert.equal((await coach({httpMethod:'POST',headers:{authorization:'Bearer '+ 'a'.repeat(24)},body:'{}'})).statusCode,400);
+assert.equal(JSON.parse((await status({httpMethod:'GET'})).body).aiConfigured,true);
+console.log('8 staging configuration and rejection checks passed; no external calls.');
