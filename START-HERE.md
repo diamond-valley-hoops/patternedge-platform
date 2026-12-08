@@ -1,0 +1,8 @@
+# PatternEdge 1.0 staging candidate — not public release
+1. Back up existing coaching records. Use fictional records only.
+2. Create a private Git repository and upload this package (exclude dist). Connect repository to Netlify; build settings are in netlify.toml. Enable actual site access protection if available; noindex is not access control. Do not use public athlete data.
+3. Create a separate Supabase staging project. Run schema.sql then pilot-hardening.sql once. Configure email confirmation and redirect URLs. Set Netlify environment variables PATTERNEDGE_SUPABASE_URL and PATTERNEDGE_SUPABASE_PUBLIC_KEY (publishable key only). Legacy anon keys may still be entered manually in the Cloud tab.
+4. Optionally configure OPENAI_API_KEY, OPENAI_MODEL and a random PATTERNEDGE_PILOT_CODE of at least 24 characters in Netlify server environment. Set usage controls before sharing. Never commit secrets. Redeploy after configuration.
+5. Open the Cloud tab, click Check deployment, Connect, register and confirm email, sign in, create a test organization, load revision and save fictional data. Repeat on another browser. Check unauthorized accounts cannot read or write the organization. Do not treat the status indicator as a connectivity or security test.
+6. Test AI Coach using fictional aggregate evidence and the pilot code. Test backup/restore and device deletion. Follow RELEASE-GATES.md. Billing remains disabled. No live service or domain was provisioned in this build.
+Local checks: node scripts/test.mjs; node scripts/build.mjs. Static output excludes SQL, server code and setup documents. Original video files remain local. No automatic sync or computer vision. Full browser testing and live integration are still required.
