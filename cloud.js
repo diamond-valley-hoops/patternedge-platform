@@ -113,7 +113,7 @@
       "A recovery checkpoint of this device's current data will be saved first. " +
       'You can bring it back later in Settings → Restore checkpoint.\n\nContinue?'
     )) return;
-    try { localStorage.setItem('patternedge-recovery-v1', JSON.stringify(db)) }
+    try { const slim = JSON.parse(JSON.stringify(db)); (function walk(o){ if(o && typeof o==='object'){ if(typeof o.thumb==='string' && o.thumb.startsWith('data:')) o.thumb=''; for(const k in o) walk(o[k]); } })(slim); localStorage.setItem('patternedge-recovery-v1', JSON.stringify(slim)) }
     catch { throw Error('Recovery checkpoint failed; export backup and free storage before loading.') }
     if (!Array.isArray(row.payload.teams) || !Array.isArray(row.payload.games) || !Array.isArray(row.payload.patterns)) throw Error('Invalid backup');
     db = row.payload;
